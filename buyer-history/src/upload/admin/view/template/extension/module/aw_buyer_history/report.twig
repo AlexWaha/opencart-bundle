@@ -92,7 +92,7 @@
                                             {% if row.telephone %}<br><small><i class="fa fa-phone"></i> {{ row.telephone }}</small>{% endif %}
                                         </td>
                                         <td class="text-center">
-                                            <span class="label" style="background:{{ row.tier_bg }};color:{{ row.tier_fg }};font-size:12px;padding:5px 10px;border-radius:4px;">{{ row.total_orders }}</span>
+                                            <span class="label" style="background:{{ row.tier_bg|e('html_attr') }};color:{{ row.tier_fg|e('html_attr') }};font-size:12px;padding:5px 10px;border-radius:4px;">{{ row.total_orders }}</span>
                                         </td>
                                         <td class="text-right">{{ row.total_amount_fmt }}</td>
                                         <td class="text-right">{{ row.avg_amount_fmt }}</td>

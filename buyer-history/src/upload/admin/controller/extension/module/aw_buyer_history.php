@@ -131,7 +131,7 @@ class ControllerExtensionModuleAwBuyerHistory extends Controller
         if (! $this->validate()) {
             $json['error'] = $this->language->get('error_permission');
         } else {
-            $this->awCore->setConfig($this->moduleName, $this->request->post);
+            $this->awCore->setConfig($this->moduleName, $this->sanitizeColorFields($this->request->post));
             $json['success'] = true;
             $json['text'] = $this->language->get('text_success');
         }
@@ -176,7 +176,15 @@ class ControllerExtensionModuleAwBuyerHistory extends Controller
                     throw new \Exception($this->language->get('error_import_read_file'));
                 }
 
-                $this->awCore->importConfig($this->moduleName, $fileContent);
+                $importData = json_decode($fileContent, true);
+
+                if (json_last_error() !== JSON_ERROR_NONE || ! isset($importData['data']) || ! is_array($importData['data'])) {
+                    throw new \Exception($this->language->get('error_import_read_file'));
+                }
+
+                $importData['data'] = $this->sanitizeColorFields($importData['data']);
+
+                $this->awCore->importConfig($this->moduleName, $importData);
                 $json['success'] = $this->language->get('text_import_success');
             } catch (\Exception $e) {
                 $json['error'] = sprintf($this->language->get('error_import_failed'), $e->getMessage());
@@ -196,6 +204,41 @@ class ControllerExtensionModuleAwBuyerHistory extends Controller
         }
 
         return ! $this->error;
+    }
+
+    private function sanitizeColorFields(array $data): array
+    {
+        $colorKeys = [
+            'color_low_bg', 'color_low_text',
+            'color_mid_bg', 'color_mid_text',
+            'color_high_bg', 'color_high_text',
+            'color_dup_bg', 'color_dup_text',
+        ];
+
+        foreach ($colorKeys as $key) {
+            if (isset($data[$key]) && ! $this->isValidColor($data[$key])) {
+                unset($data[$key]);
+            }
+        }
+
+        if (isset($data['status_colors']) && is_array($data['status_colors'])) {
+            foreach ($data['status_colors'] as $statusId => $color) {
+                if (! $this->isValidColor($color)) {
+                    unset($data['status_colors'][$statusId]);
+                }
+            }
+        }
+
+        if (isset($data['duplicate_link_target']) && ! in_array($data['duplicate_link_target'], ['_self', '_blank'], true)) {
+            unset($data['duplicate_link_target']);
+        }
+
+        return $data;
+    }
+
+    private function isValidColor($value): bool
+    {
+        return is_string($value) && preg_match('/^#[0-9a-fA-F]{3,8}$/', $value);
     }
 
     public function install(): void
@@ -329,12 +372,12 @@ class ControllerExtensionModuleAwBuyerHistory extends Controller
         $thresholdHigh = max(1, (int) $config->get('threshold_high', 10));
 
         $tierColors = [
-            'low'  => ['bg' => (string) $config->get('color_low_bg',  '#5bc0de'), 'fg' => (string) $config->get('color_low_text',  '#ffffff')],
-            'mid'  => ['bg' => (string) $config->get('color_mid_bg',  '#5cb85c'), 'fg' => (string) $config->get('color_mid_text',  '#ffffff')],
+            'low'  => ['bg' => (string) $config->get('color_low_bg', '#5bc0de'), 'fg' => (string) $config->get('color_low_text', '#ffffff')],
+            'mid'  => ['bg' => (string) $config->get('color_mid_bg', '#5cb85c'), 'fg' => (string) $config->get('color_mid_text', '#ffffff')],
             'high' => ['bg' => (string) $config->get('color_high_bg', '#f0ad4e'), 'fg' => (string) $config->get('color_high_text', '#ffffff')],
         ];
 
-        $dupBg = (string) $config->get('color_dup_bg',   '#d9534f');
+        $dupBg = (string) $config->get('color_dup_bg', '#d9534f');
         $dupFg = (string) $config->get('color_dup_text', '#ffffff');
         $dupTarget = (string) $config->get('duplicate_link_target', '_blank');
         $dupMaxShown = max(1, (int) $config->get('duplicate_max_shown', 5));
@@ -716,8 +759,8 @@ class ControllerExtensionModuleAwBuyerHistory extends Controller
         $thresholdHigh = max(1, (int) $config->get('threshold_high', 10));
 
         $tierColors = [
-            'low'  => ['bg' => (string) $config->get('color_low_bg',  '#5bc0de'), 'fg' => (string) $config->get('color_low_text',  '#ffffff')],
-            'mid'  => ['bg' => (string) $config->get('color_mid_bg',  '#5cb85c'), 'fg' => (string) $config->get('color_mid_text',  '#ffffff')],
+            'low'  => ['bg' => (string) $config->get('color_low_bg', '#5bc0de'), 'fg' => (string) $config->get('color_low_text', '#ffffff')],
+            'mid'  => ['bg' => (string) $config->get('color_mid_bg', '#5cb85c'), 'fg' => (string) $config->get('color_mid_text', '#ffffff')],
             'high' => ['bg' => (string) $config->get('color_high_bg', '#f0ad4e'), 'fg' => (string) $config->get('color_high_text', '#ffffff')],
         ];
 
@@ -804,7 +847,8 @@ class ControllerExtensionModuleAwBuyerHistory extends Controller
 
     public function reportRows(): void
     {
-        if (! $this->user->hasPermission('access', 'extension/module/' . $this->moduleName)) {
+        if (! $this->user->hasPermission('access', 'extension/module/' . $this->moduleName)
+            || ! $this->user->hasPermission('access', 'sale/order')) {
             $this->response->addHeader('Content-Type: text/html; charset=utf-8');
             $this->response->setOutput('<div class="alert alert-danger">' . $this->language->get('error_permission') . '</div>');
 

@@ -16,7 +16,7 @@
             <td><strong>#{{ o.order_id }}</strong></td>
             <td>
                 {% if o.status_color %}
-                    <span class="label aw-oh-status-badge" style="background:{{ o.status_color }};">{{ o.status_name }}</span>
+                    <span class="label aw-oh-status-badge" style="background:{{ o.status_color|e('html_attr') }};">{{ o.status_name }}</span>
                 {% else %}
                     {{ o.status_name }}
                 {% endif %}

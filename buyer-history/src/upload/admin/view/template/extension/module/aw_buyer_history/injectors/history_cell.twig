@@ -1,8 +1,8 @@
 {% if by_status|length == 0 %}
-    <span class="label aw-oh-badge" style="background:{{ bg }};color:{{ fg }};">{{ label }}</span>
+    <span class="label aw-oh-badge" style="background:{{ bg|e('html_attr') }};color:{{ fg|e('html_attr') }};">{{ label }}</span>
 {% else %}
     <div class="dropdown aw-oh-dropdown">
-        <button type="button" class="label aw-oh-badge aw-oh-trigger" data-toggle="dropdown" aria-expanded="false" style="background:{{ bg }};color:{{ fg }};border:0;cursor:pointer;">
+        <button type="button" class="label aw-oh-badge aw-oh-trigger" data-toggle="dropdown" aria-expanded="false" style="background:{{ bg|e('html_attr') }};color:{{ fg|e('html_attr') }};border:0;cursor:pointer;">
             {{ label }} <i class="fa fa-caret-down" style="margin-left:3px;"></i>
         </button>
         <div class="dropdown-menu dropdown-menu-right aw-oh-menu" role="menu">
