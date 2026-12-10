@@ -244,8 +244,9 @@ final class Core
     {
         $result = $this->model->getConfig($code);
         $data = $result ? json_decode($result, true) : [];
+        $post = defined('DIR_CATALOG') ? ($this->request->post ?? []) : [];
 
-        return new Config($data, $this->request->post ?? []);
+        return new Config($data, $post);
     }
 
     /**
@@ -306,9 +307,28 @@ final class Core
             throw new Exception('Invalid import data format');
         }
 
-        $this->setConfig($moduleName, $importData['data']);
+        $this->setConfig($moduleName, $this->cleanImportData($importData['data']));
 
         return true;
+    }
+
+    private function cleanImportData(array $data): array
+    {
+        $cleaned = [];
+
+        foreach ($data as $key => $value) {
+            $cleanKey = is_string($key) ? htmlspecialchars($key, ENT_COMPAT, 'UTF-8', false) : $key;
+
+            if (is_array($value)) {
+                $cleaned[$cleanKey] = $this->cleanImportData($value);
+            } elseif (is_string($value)) {
+                $cleaned[$cleanKey] = htmlspecialchars($value, ENT_COMPAT, 'UTF-8', false);
+            } else {
+                $cleaned[$cleanKey] = $value;
+            }
+        }
+
+        return $cleaned;
     }
 
     /**

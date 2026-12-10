@@ -19,12 +19,22 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 use Twig\Extension\DebugExtension;
+use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\ChainLoader;
 use Twig\Loader\FilesystemLoader;
+use Twig\Sandbox\SecurityError;
+use Twig\Sandbox\SecurityPolicy;
 
 final class View
 {
+    private const SANDBOX_TAGS = ['if', 'for', 'set'];
+
+    private const SANDBOX_FILTERS = [
+        'escape', 'e', 'upper', 'lower', 'length', 'date', 'number_format', 'format',
+        'replace', 'trim', 'join', 'default', 'first', 'last', 'nl2br', 'raw',
+    ];
+
     private Config $config;
 
     private $registry;
@@ -65,6 +75,7 @@ final class View
                 $loader = new ArrayLoader(['template' => $template]);
                 $twig = new Environment($loader, $config);
                 $twig->addExtension(new DebugExtension());
+                $twig->addExtension(new SandboxExtension($this->getSandboxPolicy(), true));
 
                 return $twig->render('template', $data);
             }
@@ -126,8 +137,13 @@ final class View
             $twig->addExtension(new DebugExtension());
 
             return $twig->render($templateFile, $data);
-        } catch (LoaderError|RuntimeError|SyntaxError $e) {
+        } catch (LoaderError|RuntimeError|SyntaxError|SecurityError $e) {
             throw new Exception('Twig Rendering Error: ' . $e->getMessage());
         }
+    }
+
+    private function getSandboxPolicy(): SecurityPolicy
+    {
+        return new SecurityPolicy(self::SANDBOX_TAGS, self::SANDBOX_FILTERS, [], [], []);
     }
 }
