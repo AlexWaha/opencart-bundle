@@ -259,10 +259,10 @@ class ControllerExtensionModuleAwEasyAbandoned extends Controller
 
     private function getCustomFields($orderInfo, $variables)
     {
-        $variables = str_replace('[firstname]', $orderInfo['firstname'], $variables);
-        $variables = str_replace('[lastname]', $orderInfo['lastname'], $variables);
-        $variables = str_replace('[email]', $orderInfo['email'], $variables);
-        $variables = str_replace('[telephone]', $orderInfo['telephone'], $variables);
+        $variables = str_replace('[firstname]', htmlspecialchars($orderInfo['firstname'], ENT_COMPAT, 'UTF-8'), $variables);
+        $variables = str_replace('[lastname]', htmlspecialchars($orderInfo['lastname'], ENT_COMPAT, 'UTF-8'), $variables);
+        $variables = str_replace('[email]', htmlspecialchars($orderInfo['email'], ENT_COMPAT, 'UTF-8'), $variables);
+        $variables = str_replace('[telephone]', htmlspecialchars($orderInfo['telephone'], ENT_COMPAT, 'UTF-8'), $variables);
         $variables = str_replace('[created_at]', $orderInfo['created_at'], $variables);
 
         $products = '';
@@ -581,7 +581,7 @@ class ControllerExtensionModuleAwEasyAbandoned extends Controller
             if (! empty($emailSubject[$orderInfo['language_id']])) {
                 $subject = $this->getCustomFields(
                     $this->params['order_info'],
-                    $emailSubject[$orderInfo['language_id']]
+                    html_entity_decode($emailSubject[$orderInfo['language_id']], ENT_QUOTES, 'UTF-8')
                 );
             } else {
                 $json['error'] = $this->language->get('text_error_email_subject');
@@ -592,7 +592,10 @@ class ControllerExtensionModuleAwEasyAbandoned extends Controller
             $emailTemplate = $this->moduleConfig->get('email_template');
 
             if (! empty($emailTemplate[$orderInfo['language_id']])) {
-                $html = $this->getCustomFields($this->params['order_info'], $emailTemplate[$orderInfo['language_id']]);
+                $html = $this->getCustomFields(
+                    $this->params['order_info'],
+                    html_entity_decode($emailTemplate[$orderInfo['language_id']], ENT_QUOTES, 'UTF-8')
+                );
             } else {
                 $json['error'] = $this->language->get('text_error_email_template');
             }
@@ -618,8 +621,8 @@ class ControllerExtensionModuleAwEasyAbandoned extends Controller
                 $mail->setTo($email);
                 $mail->setFrom($this->config->get('config_email'));
                 $mail->setSender(html_entity_decode($storeName, ENT_QUOTES, 'UTF-8'));
-                $mail->setSubject(html_entity_decode($subject, ENT_QUOTES, 'UTF-8'));
-                $mail->setHtml(html_entity_decode($html, ENT_QUOTES, 'UTF-8'));
+                $mail->setSubject($subject);
+                $mail->setHtml($html);
                 $mail->send();
 
                 $emailSentAt = $this->model_extension_module_aw_easy_abandoned->addStatusSendEmail($abandonedId);
@@ -711,7 +714,7 @@ class ControllerExtensionModuleAwEasyAbandoned extends Controller
                         'from' => $smsModuleConfig->get('sms_notify_from'),
                         'username' => $smsModuleConfig->get('sms_notify_gate_username'),
                         'password' => $smsModuleConfig->get('sms_notify_gate_password'),
-                        'message' => strip_tags($message),
+                        'message' => strip_tags(html_entity_decode($message, ENT_QUOTES, 'UTF-8')),
                         'viber' => [
                             'status' => false,
                         ],

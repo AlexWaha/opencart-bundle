@@ -2,7 +2,7 @@
 <modification>
     <name>alexwaha.com - Easy Checkout</name>
     <code>aw_easy_checkout</code>
-    <version>1.0</version>
+    <version>1.0.2</version>
     <author>AlexWaha</author>
     <link>https://alexwaha.com</link>
     <file path="catalog/controller/startup/startup.php">

@@ -252,7 +252,7 @@ class ControllerExtensionAwEasyCheckoutReload extends Controller
             }
 
             $telephone = $this->request->post['telephone'] ?? '';
-            if (((utf8_strlen($telephone) > 3) || (utf8_strlen($telephone) < 32))) {
+            if (((utf8_strlen($telephone) > 3) && (utf8_strlen($telephone) < 32))) {
                 $abandonedData['telephone'] = $telephone;
             }
 

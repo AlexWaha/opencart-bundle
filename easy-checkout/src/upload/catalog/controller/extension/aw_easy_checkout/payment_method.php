@@ -171,7 +171,7 @@ class ControllerExtensionAwEasyCheckoutPaymentMethod extends Controller
         $sortOrder = array_column($methodData, 'sort_order');
         array_multisort($sortOrder, SORT_ASC, $methodData);
 
-        $paymentMethod = $this->moduleConfig->get('payment_methods', []);
+        $paymentMethod = $this->moduleConfig->all()['payment_methods'] ?? [];
         $langId = $this->config->get('config_language_id');
         $customerLogged = $this->customer->isLogged();
 

@@ -31,7 +31,7 @@ class ControllerExtensionAwEasyCheckoutValidation extends Controller
             $json['warning'] = $this->language->get('error_stock');
         }
 
-        $minPriceOrder = $this->moduleConfig->get('min_price_order');
+        $minPriceOrder = $this->moduleConfig->all()['min_price_order'] ?? [];
         $customerGroupId = $this->config->get('config_customer_group_id');
 
         if ((! empty($minPriceOrder[$customerGroupId]) && ($this->cart->getTotal() < $minPriceOrder[$customerGroupId]))) {
@@ -919,7 +919,7 @@ class ControllerExtensionAwEasyCheckoutValidation extends Controller
 
         $sessionGuest = $this->session->data['guest'] ?? [];
 
-        $shippingMethods = $this->moduleConfig->get('shipping_methods');
+        $shippingMethods = $this->moduleConfig->all()['shipping_methods'] ?? [];
 
         $shippingCode = ! empty($this->session->data['shipping_method']['code']) ? str_replace(
             '.',
@@ -1149,7 +1149,7 @@ class ControllerExtensionAwEasyCheckoutValidation extends Controller
                         $orderData['comment'] .= "\n" . '[' . $this->language->get('text_customer') . '] <b>' . $customerCustomFields['name'] . '</b>: ' . $checkboxValuesText;
                     }
                 } elseif (in_array($customerCustomFields['type'], ['text', 'textarea', 'date', 'time', 'datetime']) && ! empty($customFieldValue)) {
-                    $orderData['comment'] .= "\n" . '[' . $this->language->get('text_customer') . '] <b>' . $customerCustomFields['name'] . '</b>: ' . $customFieldValue;
+                    $orderData['comment'] .= "\n" . '[' . $this->language->get('text_customer') . '] <b>' . $customerCustomFields['name'] . '</b>: ' . strip_tags($customFieldValue);
                 }
             }
         }
@@ -1185,7 +1185,7 @@ class ControllerExtensionAwEasyCheckoutValidation extends Controller
                         $orderData['comment'] .= "\n" . '[' . $this->language->get('title_shipping_address') . '] <b>' . $addressCustomFields['name'] . '</b>: ' . $checkboxValuesText;
                     }
                 } elseif (in_array($addressCustomFields['type'], ['text', 'textarea', 'date', 'time', 'datetime']) && ! empty($customFieldValue)) {
-                    $orderData['comment'] .= "\n" . '[' . $this->language->get('title_shipping_address') . '] <b>' . $addressCustomFields['name'] . '</b>: ' . $customFieldValue;
+                    $orderData['comment'] .= "\n" . '[' . $this->language->get('title_shipping_address') . '] <b>' . $addressCustomFields['name'] . '</b>: ' . strip_tags($customFieldValue);
                 }
             }
         }
@@ -1221,7 +1221,7 @@ class ControllerExtensionAwEasyCheckoutValidation extends Controller
                         $orderData['comment'] .= "\n" . '[' . $this->language->get('title_payment_address') . '] <b>' . $paymentCustomFields['name'] . '</b>: ' . $checkboxValuesText;
                     }
                 } elseif (in_array($paymentCustomFields['type'], ['text', 'textarea', 'date', 'time', 'datetime']) && ! empty($customFieldValue)) {
-                    $orderData['comment'] .= "\n" . '[' . $this->language->get('title_payment_address') . '] <b>' . $paymentCustomFields['name'] . '</b>: ' . $customFieldValue;
+                    $orderData['comment'] .= "\n" . '[' . $this->language->get('title_payment_address') . '] <b>' . $paymentCustomFields['name'] . '</b>: ' . strip_tags($customFieldValue);
                 }
             }
         }

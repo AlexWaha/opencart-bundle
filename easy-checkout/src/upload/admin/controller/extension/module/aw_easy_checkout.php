@@ -9,7 +9,7 @@
 
 class ControllerExtensionModuleAwEasyCheckout extends Controller
 {
-    public const VERSION = '1.0.1';
+    public const VERSION = '1.0.2';
 
     private string $moduleName = 'aw_easy_checkout';
 
@@ -642,6 +642,13 @@ class ControllerExtensionModuleAwEasyCheckout extends Controller
     {
         $json = [];
 
+        if (! $this->user->hasPermission('access', 'extension/module/' . $this->moduleName)) {
+            $this->response->addHeader('Content-Type: application/json');
+            $this->response->setOutput(json_encode($json));
+
+            return;
+        }
+
         if (isset($this->request->get['filter_name'])) {
             $this->load->model('extension/module/' . $this->moduleName);
 
@@ -679,6 +686,13 @@ class ControllerExtensionModuleAwEasyCheckout extends Controller
     {
         $json = [];
 
+        if (! $this->user->hasPermission('access', 'extension/module/' . $this->moduleName)) {
+            $this->response->addHeader('Content-Type: application/json');
+            $this->response->setOutput(json_encode($json));
+
+            return;
+        }
+
         $countryId = $this->request->get['country_id'] ?? 0;
 
         $this->load->model('localisation/country');
@@ -701,6 +715,10 @@ class ControllerExtensionModuleAwEasyCheckout extends Controller
 
     public function getFormCustomField()
     {
+        if (! $this->user->hasPermission('access', 'extension/module/' . $this->moduleName)) {
+            return;
+        }
+
         if (isset($this->request->get['custom_field_id']) && $this->request->get['custom_field_id']) {
             $customFieldId = $this->request->get['custom_field_id'];
         } else {
@@ -773,6 +791,13 @@ class ControllerExtensionModuleAwEasyCheckout extends Controller
             'success' => false,
             'custom_fields' => [],
         ];
+
+        if (! $this->user->hasPermission('access', 'extension/module/' . $this->moduleName)) {
+            $this->response->addHeader('Content-Type: application/json');
+            $this->response->setOutput(json_encode($json));
+
+            return;
+        }
 
         if (($this->request->server['REQUEST_METHOD'] ?? '') === 'POST') {
             $json['success'] = true;

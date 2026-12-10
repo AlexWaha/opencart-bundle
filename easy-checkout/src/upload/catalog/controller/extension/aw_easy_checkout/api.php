@@ -25,7 +25,7 @@ class ControllerExtensionAwEasyCheckoutApi extends Controller
             $apiToken = $this->session->data['api_id'] ?? false;
         }
 
-        if (! isset($apiToken)) {
+        if (empty($apiToken)) {
             $json['error'] = $this->language->get('error_permission');
         } else {
             if (empty($data['shipping_address'])) {

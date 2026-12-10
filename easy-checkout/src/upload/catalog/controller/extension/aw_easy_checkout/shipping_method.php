@@ -100,7 +100,7 @@ class ControllerExtensionAwEasyCheckoutShippingMethod extends Controller
 
         $this->session->data['shipping_address'] = $shippingAddress;
 
-        $shippingMethods = $this->moduleConfig->get('shipping_methods', []);
+        $shippingMethods = $this->moduleConfig->all()['shipping_methods'] ?? [];
         $availableShippingMethods = [];
 
         $this->tax->setShippingAddress($shippingAddress['country_id'], $shippingAddress['zone_id']);

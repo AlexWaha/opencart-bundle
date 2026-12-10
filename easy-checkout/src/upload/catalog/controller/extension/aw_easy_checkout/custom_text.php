@@ -25,7 +25,7 @@ class ControllerExtensionAwEasyCheckoutCustomText extends Controller
 
         $langId = $this->config->get('config_language_id');
 
-        $customTextConfig = $this->moduleConfig->get('custom_text', []);
+        $customTextConfig = $this->moduleConfig->all()['custom_text'] ?? [];
 
         $customText = $customTextConfig[$langId] ?? '';
 

@@ -363,7 +363,7 @@ class ControllerExtensionAwEasyCheckoutMain extends Controller
             'country_masks' => $countryMasks,
             'current_country_iso' => $currentCountryIso ?? '',
             'mask_type' => $maskType,
-            'load_script' => html_entity_decode($this->moduleConfig->get('javascript', ''), ENT_QUOTES, 'UTF-8'),
+            'load_script' => html_entity_decode($this->moduleConfig->all()['javascript'] ?? '', ENT_QUOTES, 'UTF-8'),
         ];
 
         $data['col_right_width'] = max(1, (int) $this->moduleConfig->get('col_right_width', 35));
