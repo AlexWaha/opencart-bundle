@@ -180,7 +180,7 @@ class ModelExtensionModuleAwDbOptimize extends Model
 
     public function addRecommendedIndex(string $table, string $column): array
     {
-        if (! $this->safeIdent($table) || ! $this->safeIdent($column)) {
+        if (! $this->safeTable($table) || ! $this->safeIdent($column)) {
             return ['ok' => false, 'table' => $table, 'column' => $column, 'error' => 'Invalid identifier'];
         }
 
@@ -210,7 +210,7 @@ class ModelExtensionModuleAwDbOptimize extends Model
 
     public function convertEngine(string $table): array
     {
-        if (! $this->safeIdent($table)) {
+        if (! $this->safeTable($table)) {
             return ['ok' => false, 'table' => $table, 'error' => 'Invalid identifier'];
         }
 
@@ -228,7 +228,7 @@ class ModelExtensionModuleAwDbOptimize extends Model
 
     public function optimizeTable(string $table): array
     {
-        if (! $this->safeIdent($table)) {
+        if (! $this->safeTable($table)) {
             return ['ok' => false, 'table' => $table, 'error' => 'Invalid identifier'];
         }
 
@@ -289,7 +289,7 @@ class ModelExtensionModuleAwDbOptimize extends Model
 
     public function dropAwIndex(string $table, string $index): array
     {
-        if (! $this->safeIdent($table) || ! $this->safeIdent($index)) {
+        if (! $this->safeTable($table) || ! $this->safeIdent($index)) {
             return ['ok' => false, 'table' => $table, 'index' => $index, 'error' => 'Invalid identifier'];
         }
 
@@ -454,6 +454,11 @@ class ModelExtensionModuleAwDbOptimize extends Model
     private function safeIdent(string $name): bool
     {
         return (bool) preg_match('/^[A-Za-z0-9_]+$/', $name);
+    }
+
+    private function safeTable(string $table): bool
+    {
+        return $this->safeIdent($table) && strpos($table, DB_PREFIX) === 0;
     }
 
     private function endsWith(string $haystack, string $needle): bool
