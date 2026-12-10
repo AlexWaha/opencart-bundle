@@ -34,8 +34,9 @@ class ControllerExtensionModuleAwAgeVerification extends Controller
 
         $languageId = $this->config->get('config_language_id');
 
-        $configTitle = $this->moduleConfig->get('title');
-        $configDescription = $this->moduleConfig->get('description');
+        $stored = $this->moduleConfig->all();
+        $configTitle = $stored['title'] ?? null;
+        $configDescription = $stored['description'] ?? null;
 
         $this->params['title'] = isset($configTitle[$languageId]) && !empty($configTitle[$languageId]) ? $configTitle[$languageId] : $this->language->get('text_age_title');
 
@@ -44,7 +45,7 @@ class ControllerExtensionModuleAwAgeVerification extends Controller
         $this->params['btn_confirm'] = $this->language->get('button_age_confirm');
         $this->params['btn_decline'] = $this->language->get('button_age_decline');
 
-        $this->params['status'] = $this->moduleConfig->get('status') ?? false;
+        $this->params['status'] = $stored['status'] ?? false;
 
         if (isset($this->request->cookie[$this->moduleName]) && $this->request->cookie[$this->moduleName] == '1') {
             $this->params['verified'] = true;
