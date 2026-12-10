@@ -35,15 +35,23 @@ class ControllerExtensionModuleAwMoonshineCalculator extends Controller
      */
     public function index()
     {
+        $stored = $this->moduleConfig->all();
+
+        if (empty($stored['status'])) {
+            $this->load->controller('error/not_found');
+
+            return;
+        }
+
         $this->load->model('extension/module/' . $this->moduleName);
 
         $languageId = $this->config->get('config_language_id');
 
-        $title = $this->moduleConfig->get('title');
-        $h1 = $this->moduleConfig->get('h1');
-        $description = $this->moduleConfig->get('description');
-        $metaDescription = $this->moduleConfig->get('meta_description');
-        $instructions = $this->moduleConfig->get('instructions');
+        $title = $stored['title'] ?? null;
+        $h1 = $stored['h1'] ?? null;
+        $description = $stored['description'] ?? null;
+        $metaDescription = $stored['meta_description'] ?? null;
+        $instructions = $stored['instructions'] ?? null;
 
         $this->document->addStyle('catalog/view/javascript/aw_moonshine_calculator.min.css');
 
@@ -101,9 +109,19 @@ class ControllerExtensionModuleAwMoonshineCalculator extends Controller
      */
     public function calculate()
     {
-        $this->load->model('extension/module/' . $this->moduleName);
-
         $json = [];
+
+        if (empty($this->moduleConfig->all()['status'])) {
+            $json['success'] = false;
+            $json['errors'] = [];
+
+            $this->response->addHeader('Content-Type: application/json');
+            $this->response->setOutput(json_encode($json));
+
+            return;
+        }
+
+        $this->load->model('extension/module/' . $this->moduleName);
 
         if ($this->validateCalculation()) {
             $initial_strength = (float)$this->request->post['initial_strength'];
