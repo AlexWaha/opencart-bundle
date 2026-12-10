@@ -28,13 +28,13 @@ class ModelExtensionFeedAwXmlFeed extends Model
     public function getProducts($data = [])
     {
         if (!empty($data['filter_category'])) {
-            $categories = "'" . implode("', '", $data['filter_category']) . "'";
+            $categories = implode(',', array_map('intval', $data['filter_category']));
         } else {
             $categories = false;
         }
 
         if (!empty($data['filter_manufacturer'])) {
-            $manufacturers = "'" . implode("', '", $data['filter_manufacturer']) . "'";
+            $manufacturers = implode(',', array_map('intval', $data['filter_manufacturer']));
         } else {
             $manufacturers = false;
         }
@@ -79,13 +79,13 @@ class ModelExtensionFeedAwXmlFeed extends Model
     public function getTotalProducts($data = [])
     {
         if (!empty($data['filter_category'])) {
-            $categories = "'" . implode("', '", $data['filter_category']) . "'";
+            $categories = implode(',', array_map('intval', $data['filter_category']));
         } else {
             $categories = false;
         }
 
         if (!empty($data['filter_manufacturer'])) {
-            $manufacturers = "'" . implode("', '", $data['filter_manufacturer']) . "'";
+            $manufacturers = implode(',', array_map('intval', $data['filter_manufacturer']));
         } else {
             $manufacturers = false;
         }

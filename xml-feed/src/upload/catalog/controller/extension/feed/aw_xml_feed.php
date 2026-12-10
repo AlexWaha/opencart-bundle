@@ -30,10 +30,10 @@ class ControllerExtensionFeedAwXmlFeed extends Controller
         $this->load->language('extension/feed/' . $this->moduleName);
 
         if (php_sapi_name() !== 'cli') {
-            $accessKey = $this->request->get['access_key'] ?? '';
-            $configuredKey = $this->moduleConfig->get('access_key', '');
+            $accessKey = (string) ($this->request->get['access_key'] ?? '');
+            $configuredKey = (string) $this->moduleConfig->get('access_key', '');
 
-            if (empty($configuredKey) || $accessKey !== $configuredKey) {
+            if (empty($configuredKey) || !hash_equals($configuredKey, $accessKey)) {
                 $this->response->addHeader('HTTP/1.1 401 Unauthorized');
                 $this->response->addHeader('Content-Type: text/plain');
                 $this->response->setOutput($this->language->get('text_access_denied'));
@@ -83,8 +83,14 @@ class ControllerExtensionFeedAwXmlFeed extends Controller
 
             $this->load->language('extension/feed/' . $this->moduleName, $language['code']);
 
+            $folder = $this->moduleConfig->get('folder');
             $xmlFile = mb_strtolower(preg_replace('/\s+/', '', $feed['filename']), 'UTF-8') . '.xml';
-            $xmlUrl = HTTPS_SERVER . $this->moduleConfig->get('folder') . '/' . $xmlFile;
+
+            if (!preg_match('/^[a-z0-9_-]+$/i', $folder) || !preg_match('/^[a-z0-9_-]+\.xml$/i', $xmlFile)) {
+                return false;
+            }
+
+            $xmlUrl = HTTPS_SERVER . $folder . '/' . $xmlFile;
 
             $xml['date'] = date('d.m.Y H:i:s');
             $xml['url'] = $xmlUrl;
@@ -169,7 +175,7 @@ class ControllerExtensionFeedAwXmlFeed extends Controller
                 'currency' => $currency,
             ];
 
-            $file = str_replace('catalog', $this->moduleConfig->get('folder'), DIR_APPLICATION) . '/' . $xmlFile;
+            $file = str_replace('catalog', $folder, DIR_APPLICATION) . '/' . $xmlFile;
             $dir = dirname($file);
 
             if (!is_dir($dir)) {
@@ -354,7 +360,7 @@ class ControllerExtensionFeedAwXmlFeed extends Controller
                     'category_id' => $categoryId,
                     'model' => $this->cleanTextForXml($product['model']),
                     'vendor' => $this->cleanTextForXml($product['manufacturer']),
-                    'vendorCode' => $product['sku'],
+                    'vendorCode' => $this->cleanTextForXml($product['sku']),
                     'image' => $image,
                     'images' => $images,
                     'name' => $this->cleanTextForXml($product['name']),
@@ -368,12 +374,12 @@ class ControllerExtensionFeedAwXmlFeed extends Controller
                     'stock_status_id' => $product['stock_status_id'],
                     'date_available' => $product['date_available'],
                     'weight' => $product['weight'] > 0 ? round($product['weight'], 2) . ' ' . $weightUnit : '',
-                    'upc' => $product['upc'],
-                    'ean' => $product['ean'],
-                    'jan' => $product['jan'],
-                    'isbn' => $product['isbn'],
-                    'mpn' => $product['mpn'],
-                    'gtin' => $product['ean'] ?: $product['upc'] ?: $product['jan'] ?: $product['isbn'] ?: '',
+                    'upc' => $this->cleanTextForXml($product['upc']),
+                    'ean' => $this->cleanTextForXml($product['ean']),
+                    'jan' => $this->cleanTextForXml($product['jan']),
+                    'isbn' => $this->cleanTextForXml($product['isbn']),
+                    'mpn' => $this->cleanTextForXml($product['mpn']),
+                    'gtin' => $this->cleanTextForXml($product['ean'] ?: $product['upc'] ?: $product['jan'] ?: $product['isbn'] ?: ''),
                     'google_product_category' => $googleProductCategory,
                     'price' => $price,
                     'special' => $special,

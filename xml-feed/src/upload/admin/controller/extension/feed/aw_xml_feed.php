@@ -376,7 +376,8 @@ class ControllerExtensionFeedAwXmlFeed extends Controller
         }
 
         if (isset($this->request->post['folder'])) {
-            if ((utf8_strlen(trim($this->request->post['folder'])) < 3) || (utf8_strlen(trim($this->request->post['folder'])) > 64)) {
+            $folder = trim($this->request->post['folder']);
+            if ((utf8_strlen($folder) < 3) || (utf8_strlen($folder) > 64) || !preg_match('/^[a-z0-9_-]+$/', $folder)) {
                 $this->error['folder'] = $this->language->get('error_folder');
             }
         }
@@ -472,7 +473,8 @@ class ControllerExtensionFeedAwXmlFeed extends Controller
         }
 
         if (isset($this->request->post['filename'])) {
-            if ((utf8_strlen(trim($this->request->post['filename'])) < 3) || (utf8_strlen(trim($this->request->post['filename'])) > 128)) {
+            $filename = trim($this->request->post['filename']);
+            if ((utf8_strlen($filename) < 3) || (utf8_strlen($filename) > 128) || !preg_match('/^[a-z0-9_-]+$/i', $filename)) {
                 $this->error['filename'] = $this->language->get('error_filename');
             }
         }
@@ -546,6 +548,6 @@ class ControllerExtensionFeedAwXmlFeed extends Controller
 
     private function generateAccessKey(): string
     {
-        return substr(md5(uniqid(rand(), true)), 0, 8);
+        return bin2hex(random_bytes(16));
     }
 }
