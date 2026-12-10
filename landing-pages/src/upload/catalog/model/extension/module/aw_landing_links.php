@@ -21,11 +21,7 @@ class ModelExtensionModuleAwLandingLinks extends Model
                   AND ld.language_id = '" . $languageId . "'";
 
         if (!empty($pageIds)) {
-            $ids = array_map(function ($v) {
-                return is_string($v)
-                    ? "'" . addslashes($v) . "'"
-                    : (int) $v;
-            }, $pageIds);
+            $ids = array_map('intval', $pageIds);
 
             $sql .= " AND l.landing_page_id IN (" . implode(', ', $ids) . ")";
         }

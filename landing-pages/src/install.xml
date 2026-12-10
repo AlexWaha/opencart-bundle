@@ -8,7 +8,7 @@
 <modification>
     <name>alexwaha.com - Landing pages</name>
     <code>landing_page</code>
-    <version>1.0</version>
+    <version>1.0.1</version>
     <author>AlexWaha</author>
     <link>https://alexwaha.com</link>
     <file path="admin/language/en-gb/common/column_left.php">
