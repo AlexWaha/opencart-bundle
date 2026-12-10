@@ -33,7 +33,7 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
         }
 
         return '<script type="application/ld+json">'
-            . json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT)
+            . json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG)
             . '</script>';
     }
 
@@ -323,6 +323,7 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
         $langId = (int)$this->config->get('config_language_id');
         $legalNameData = $this->microdataConfig->get('legal_name', '');
         $legalName = is_array($legalNameData) ? ($legalNameData[$langId] ?? reset($legalNameData) ?: $storeName) : ($legalNameData ?: $storeName);
+        $legalName = $this->cleanText((string)$legalName);
         $email = $this->microdataConfig->get('email', $this->config->get('config_email'));
 
         $description = $this->cleanText($this->config->get('config_meta_description'));
@@ -342,7 +343,7 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
             $org['@id'] = $shopUrl . '/#organization';
         }
 
-        $priceRange = $this->microdataConfig->get('price_range_value', '');
+        $priceRange = $this->cleanText((string)$this->microdataConfig->get('price_range_value', ''));
         if ($priceRange) {
             $org['priceRange'] = $priceRange;
         }
@@ -364,6 +365,7 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
 
             foreach ($phones as $phone) {
                 $num = is_array($phone) ? ($phone['number'] ?? '') : (string)$phone;
+                $num = $this->cleanText((string)$num);
 
                 if ($num) {
                     $phoneList[] = $num;
@@ -384,6 +386,7 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
 
             foreach ($social as $item) {
                 $url = is_array($item) ? ($item['url'] ?? '') : (string)$item;
+                $url = $this->cleanText((string)$url);
 
                 if ($url) {
                     $socialLinks[] = $url;
@@ -421,19 +424,19 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
                 }
                 $item = [
                     '@type'       => 'ContactPoint',
-                    'telephone'   => (string)$cp['telephone'],
-                    'contactType' => (string)($cp['contact_type'] ?? 'customer service'),
+                    'telephone'   => $this->cleanText((string)$cp['telephone']),
+                    'contactType' => $this->cleanText((string)($cp['contact_type'] ?? 'customer service')),
                 ];
 
                 if (!empty($cp['area_served']) && is_array($cp['area_served'])) {
-                    $areas = array_values(array_filter($cp['area_served']));
+                    $areas = array_values(array_map(fn ($area) => $this->cleanText((string)$area), array_filter($cp['area_served'])));
                     if ($areas) {
                         $item['areaServed'] = count($areas) === 1 ? $areas[0] : $areas;
                     }
                 }
 
                 if (!empty($cp['available_language']) && is_array($cp['available_language'])) {
-                    $langs = array_values(array_filter($cp['available_language']));
+                    $langs = array_values(array_map(fn ($lang) => $this->cleanText((string)$lang), array_filter($cp['available_language'])));
                     if ($langs) {
                         $item['availableLanguage'] = count($langs) === 1 ? $langs[0] : $langs;
                     }
@@ -455,7 +458,7 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
         }
 
         // hasMap (item 16)
-        $hasMap = (string)$this->microdataConfig->get('has_map', '');
+        $hasMap = $this->cleanText((string)$this->microdataConfig->get('has_map', ''));
         if ($hasMap) {
             $org['hasMap'] = $hasMap;
         }
@@ -469,12 +472,12 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
             }
         }
 
-        $currency = $this->microdataConfig->get('currency', '');
+        $currency = $this->cleanText((string)$this->microdataConfig->get('currency', ''));
         if ($currency) {
             $org['currenciesAccepted'] = $currency;
         }
 
-        $payment = $this->microdataConfig->get('payment_methods', '');
+        $payment = $this->cleanText((string)$this->microdataConfig->get('payment_methods', ''));
         if ($payment) {
             $org['paymentAccepted'] = $payment;
         }
@@ -499,11 +502,11 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
             return [];
         }
 
-        $street = $addr['street'] ?? '';
-        $locality = $addr['city'] ?? '';
-        $region = $addr['region'] ?? '';
-        $postalCode = $addr['zip'] ?? '';
-        $country = $addr['country'] ?? '';
+        $street = $this->cleanText((string)($addr['street'] ?? ''));
+        $locality = $this->cleanText((string)($addr['city'] ?? ''));
+        $region = $this->cleanText((string)($addr['region'] ?? ''));
+        $postalCode = $this->cleanText((string)($addr['zip'] ?? ''));
+        $country = $this->cleanText((string)($addr['country'] ?? ''));
 
         if (!$country) {
             $this->load->model('localisation/country');
@@ -582,6 +585,9 @@ class ControllerExtensionAwMicrodataMicrodata extends Controller
                     $open = trim($parts[0]);
                     $close = trim($parts[1]);
                 }
+
+                $open = $this->cleanText((string)$open);
+                $close = $this->cleanText((string)$close);
 
                 if ($open && $close) {
                     $specs[] = [

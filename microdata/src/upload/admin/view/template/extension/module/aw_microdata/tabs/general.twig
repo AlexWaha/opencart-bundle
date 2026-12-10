@@ -29,7 +29,7 @@
                 <img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}">
             </span>
             <input type="text" name="website_name[{{ language.language_id }}]"
-                   value="{{ website_name[language.language_id] ?? '' }}"
+                   value="{{ (website_name[language.language_id] ?? '')|e('html_attr') }}"
                    class="form-control" placeholder="{{ entry_website_name }}">
         </div>
         {% endfor %}
@@ -45,7 +45,7 @@
                 <img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}">
             </span>
             <input type="text" name="website_alt_name[{{ language.language_id }}]"
-                   value="{{ website_alt_name[language.language_id] ?? '' }}"
+                   value="{{ (website_alt_name[language.language_id] ?? '')|e('html_attr') }}"
                    class="form-control" placeholder="{{ entry_website_alt_name }}">
         </div>
         {% endfor %}
@@ -55,7 +55,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_site_search_url }}</label>
     <div class="col-sm-9">
-        <input type="text" name="site_search_url" value="{{ site_search_url }}" class="form-control" placeholder="https://example.com/search?q={search_term_string}">
+        <input type="text" name="site_search_url" value="{{ site_search_url|e('html_attr') }}" class="form-control" placeholder="https://example.com/search?q={search_term_string}">
     </div>
 </div>
 
@@ -63,7 +63,7 @@
     <label class="col-sm-3 control-label">{{ entry_default_image }}</label>
     <div class="col-sm-9">
         <div class="input-group">
-            <input type="text" name="default_image" value="{{ default_image }}" id="input-default-image" class="form-control" readonly>
+            <input type="text" name="default_image" value="{{ default_image|e('html_attr') }}" id="input-default-image" class="form-control" readonly>
             <span class="input-group-btn">
                 <button type="button" id="button-default-image" class="btn btn-primary"><i class="fa fa-picture-o"></i></button>
             </span>

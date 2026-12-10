@@ -31,14 +31,14 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_fb_app_id }}</label>
     <div class="col-sm-9">
-        <input type="text" name="fb_app_id" value="{{ fb_app_id }}" class="form-control" placeholder="123456789012345">
+        <input type="text" name="fb_app_id" value="{{ fb_app_id|e('html_attr') }}" class="form-control" placeholder="123456789012345">
     </div>
 </div>
 
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_fb_pages }}</label>
     <div class="col-sm-9">
-        <input type="text" name="fb_pages" value="{{ fb_pages }}" class="form-control" placeholder="Facebook Pages ID">
+        <input type="text" name="fb_pages" value="{{ fb_pages|e('html_attr') }}" class="form-control" placeholder="Facebook Pages ID">
     </div>
 </div>
 
@@ -46,7 +46,7 @@
     <label class="col-sm-3 control-label">{{ entry_og_image }}</label>
     <div class="col-sm-9">
         <div class="input-group">
-            <input type="text" name="og_image" value="{{ og_image }}" id="input-og-image" class="form-control" readonly>
+            <input type="text" name="og_image" value="{{ og_image|e('html_attr') }}" id="input-og-image" class="form-control" readonly>
             <span class="input-group-btn">
                 <button type="button" id="button-og-image" class="btn btn-primary"><i class="fa fa-picture-o"></i></button>
             </span>
@@ -95,7 +95,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_og_age_restriction }}</label>
     <div class="col-sm-9">
-        <input type="text" name="og_age_restriction" value="{{ og_age_restriction }}" class="form-control" placeholder="adult">
+        <input type="text" name="og_age_restriction" value="{{ og_age_restriction|e('html_attr') }}" class="form-control" placeholder="adult">
     </div>
 </div>
 
@@ -135,7 +135,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_fb_profile_id }}</label>
     <div class="col-sm-9">
-        <input type="text" name="fb_profile_id" value="{{ fb_profile_id }}" class="form-control" placeholder="100001234567890">
+        <input type="text" name="fb_profile_id" value="{{ fb_profile_id|e('html_attr') }}" class="form-control" placeholder="100001234567890">
     </div>
 </div>
 

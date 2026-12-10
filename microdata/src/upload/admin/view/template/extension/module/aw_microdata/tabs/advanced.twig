@@ -38,7 +38,7 @@
         <div id="sameas-repeater">
             {% for key, url in competitor_sameas %}
             <div class="input-group input-group-sm sameas-row" style="margin-bottom:3px;">
-                <input type="url" name="competitor_sameas[{{ key }}]" value="{{ url }}" class="form-control" placeholder="https://competitor.com">
+                <input type="url" name="competitor_sameas[{{ key }}]" value="{{ url|e('html_attr') }}" class="form-control" placeholder="https://competitor.com">
                 <span class="input-group-btn">
                     <button type="button" class="btn btn-danger btn-sm btn-remove-sameas"><i class="fa fa-trash"></i></button>
                 </span>
@@ -53,7 +53,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_custom_jsonld }}</label>
     <div class="col-sm-9">
-        <textarea name="custom_jsonld" class="form-control" rows="8" placeholder='{ "@context": "https://schema.org", ... }'>{{ custom_jsonld }}</textarea>
+        <textarea name="custom_jsonld" class="form-control" rows="8" placeholder='{ "@context": "https://schema.org", ... }'>{{ custom_jsonld|e }}</textarea>
         <p class="help-block">{{ help_custom_jsonld }}</p>
     </div>
 </div>
@@ -75,7 +75,7 @@
         <div id="speakable-repeater">
             {% for idx, sel in speakable_selectors %}
             <div class="input-group input-group-sm speakable-row" style="margin-bottom:3px;">
-                <input type="text" name="speakable_selectors[{{ idx }}]" value="{{ sel }}" class="form-control" placeholder=".product-name, h1">
+                <input type="text" name="speakable_selectors[{{ idx }}]" value="{{ sel|e('html_attr') }}" class="form-control" placeholder=".product-name, h1">
                 <span class="input-group-btn"><button type="button" class="btn btn-danger btn-sm btn-remove-speakable"><i class="fa fa-trash"></i></button></span>
             </div>
             {% endfor %}

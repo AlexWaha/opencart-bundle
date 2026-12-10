@@ -19,7 +19,7 @@
                 <img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}">
             </span>
             <input type="text" name="legal_name[{{ language.language_id }}]"
-                   value="{{ legal_name[language.language_id] ?? '' }}"
+                   value="{{ (legal_name[language.language_id] ?? '')|e('html_attr') }}"
                    class="form-control" placeholder="{{ entry_legal_name }}">
         </div>
         {% endfor %}
@@ -29,7 +29,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_email }}</label>
     <div class="col-sm-9">
-        <input type="email" name="email" value="{{ email }}" class="form-control">
+        <input type="email" name="email" value="{{ email|e('html_attr') }}" class="form-control">
     </div>
 </div>
 
@@ -39,7 +39,7 @@
         <div id="phone-repeater">
             {% for key, phone in phones %}
             <div class="input-group input-group-sm phone-row" style="margin-bottom:3px;">
-                <input type="text" name="phones[{{ key }}][number]" value="{{ phone.number ?? '' }}" class="form-control" placeholder="+380971064609">
+                <input type="text" name="phones[{{ key }}][number]" value="{{ (phone.number ?? '')|e('html_attr') }}" class="form-control" placeholder="+380971064609">
                 <span class="input-group-btn">
                     <button type="button" class="btn btn-danger btn-sm btn-remove-phone"><i class="fa fa-trash"></i></button>
                 </span>
@@ -56,7 +56,7 @@
         <div id="social-repeater">
             {% for key, url in social %}
             <div class="input-group input-group-sm social-row" style="margin-bottom:3px;">
-                <input type="url" name="social[{{ key }}]" value="{{ url }}" class="form-control" placeholder="https://...">
+                <input type="url" name="social[{{ key }}]" value="{{ url|e('html_attr') }}" class="form-control" placeholder="https://...">
                 <span class="input-group-btn">
                     <button type="button" class="btn btn-danger btn-sm btn-remove-social"><i class="fa fa-trash"></i></button>
                 </span>
@@ -75,19 +75,19 @@
             <p><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}"> <strong>{{ language.name }}</strong></p>
             <div class="row">
                 <div class="col-sm-6">
-                    <input type="text" name="address[{{ language.language_id }}][street]" value="{{ address[language.language_id].street ?? '' }}" class="form-control input-sm" placeholder="{{ entry_street }}" style="margin-bottom:3px;">
+                    <input type="text" name="address[{{ language.language_id }}][street]" value="{{ (address[language.language_id].street ?? '')|e('html_attr') }}" class="form-control input-sm" placeholder="{{ entry_street }}" style="margin-bottom:3px;">
                 </div>
                 <div class="col-sm-6">
-                    <input type="text" name="address[{{ language.language_id }}][city]" value="{{ address[language.language_id].city ?? '' }}" class="form-control input-sm" placeholder="{{ entry_city }}" style="margin-bottom:3px;">
+                    <input type="text" name="address[{{ language.language_id }}][city]" value="{{ (address[language.language_id].city ?? '')|e('html_attr') }}" class="form-control input-sm" placeholder="{{ entry_city }}" style="margin-bottom:3px;">
                 </div>
                 <div class="col-sm-4">
-                    <input type="text" name="address[{{ language.language_id }}][region]" value="{{ address[language.language_id].region ?? '' }}" class="form-control input-sm" placeholder="{{ entry_region }}" style="margin-bottom:3px;">
+                    <input type="text" name="address[{{ language.language_id }}][region]" value="{{ (address[language.language_id].region ?? '')|e('html_attr') }}" class="form-control input-sm" placeholder="{{ entry_region }}" style="margin-bottom:3px;">
                 </div>
                 <div class="col-sm-4">
-                    <input type="text" name="address[{{ language.language_id }}][country]" value="{{ address[language.language_id].country ?? '' }}" class="form-control input-sm" placeholder="{{ entry_country }}" style="margin-bottom:3px;">
+                    <input type="text" name="address[{{ language.language_id }}][country]" value="{{ (address[language.language_id].country ?? '')|e('html_attr') }}" class="form-control input-sm" placeholder="{{ entry_country }}" style="margin-bottom:3px;">
                 </div>
                 <div class="col-sm-4">
-                    <input type="text" name="address[{{ language.language_id }}][zip]" value="{{ address[language.language_id].zip ?? '' }}" class="form-control input-sm" placeholder="{{ entry_zip }}" style="margin-bottom:3px;">
+                    <input type="text" name="address[{{ language.language_id }}][zip]" value="{{ (address[language.language_id].zip ?? '')|e('html_attr') }}" class="form-control input-sm" placeholder="{{ entry_zip }}" style="margin-bottom:3px;">
                 </div>
             </div>
         </div>
@@ -100,10 +100,10 @@
     <div class="col-sm-9">
         <div class="row">
             <div class="col-sm-6">
-                <input type="text" name="geo[lat]" value="{{ geo.lat ?? '' }}" class="form-control input-sm" placeholder="Latitude">
+                <input type="text" name="geo[lat]" value="{{ (geo.lat ?? '')|e('html_attr') }}" class="form-control input-sm" placeholder="Latitude">
             </div>
             <div class="col-sm-6">
-                <input type="text" name="geo[lon]" value="{{ geo.lon ?? '' }}" class="form-control input-sm" placeholder="Longitude">
+                <input type="text" name="geo[lon]" value="{{ (geo.lon ?? '')|e('html_attr') }}" class="form-control input-sm" placeholder="Longitude">
             </div>
         </div>
     </div>
@@ -113,7 +113,7 @@
     <label class="col-sm-3 control-label">{{ entry_logo }}</label>
     <div class="col-sm-9">
         <div class="input-group">
-            <input type="text" name="logo" value="{{ logo }}" id="input-logo" class="form-control" readonly>
+            <input type="text" name="logo" value="{{ logo|e('html_attr') }}" id="input-logo" class="form-control" readonly>
             <span class="input-group-btn">
                 <button type="button" id="button-logo" class="btn btn-primary"><i class="fa fa-picture-o"></i></button>
             </span>
@@ -146,13 +146,13 @@
                     </td>
                     <td>
                         <div class="input-group time-picker" style="width:120px;">
-                            <input type="text" name="schedule[{{ i }}][open]" value="{{ schedule[i].open ?? '09:00' }}" class="form-control input-sm" readonly>
+                            <input type="text" name="schedule[{{ i }}][open]" value="{{ (schedule[i].open ?? '09:00')|e('html_attr') }}" class="form-control input-sm" readonly>
                             <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
                         </div>
                     </td>
                     <td>
                         <div class="input-group time-picker" style="width:120px;">
-                            <input type="text" name="schedule[{{ i }}][close]" value="{{ schedule[i].close ?? '20:00' }}" class="form-control input-sm" readonly>
+                            <input type="text" name="schedule[{{ i }}][close]" value="{{ (schedule[i].close ?? '20:00')|e('html_attr') }}" class="form-control input-sm" readonly>
                             <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
                         </div>
                     </td>
@@ -173,7 +173,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_currency }}</label>
     <div class="col-sm-9">
-        <input type="text" name="currency" value="{{ currency }}" class="form-control" placeholder="UAH" maxlength="3">
+        <input type="text" name="currency" value="{{ currency|e('html_attr') }}" class="form-control" placeholder="UAH" maxlength="3">
     </div>
 </div>
 
@@ -209,7 +209,7 @@
             <span class="input-group-addon" style="padding:3px 6px;">
                 <img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}">
             </span>
-            <textarea name="delivery_areas[{{ language.language_id }}]" class="form-control" rows="2" placeholder="{{ entry_delivery_areas }}">{{ delivery_areas[language.language_id] ?? '' }}</textarea>
+            <textarea name="delivery_areas[{{ language.language_id }}]" class="form-control" rows="2" placeholder="{{ entry_delivery_areas }}">{{ (delivery_areas[language.language_id] ?? '')|e }}</textarea>
         </div>
         {% endfor %}
     </div>
@@ -224,16 +224,16 @@
             {% for idx, cp in contact_points %}
             <div class="contactpoint-row" style="border:1px solid #e0e0e0;padding:10px;margin-bottom:6px;border-radius:3px;background:#fafafa;">
                 <div class="d-flex gap-10" style="margin-bottom:6px;">
-                    <input type="text" name="contact_points[{{ idx }}][telephone]" value="{{ cp.telephone|default('') }}" class="form-control input-sm" placeholder="+380...">
-                    <input type="text" name="contact_points[{{ idx }}][contact_type]" value="{{ cp.contact_type|default('customer service') }}" class="form-control input-sm">
+                    <input type="text" name="contact_points[{{ idx }}][telephone]" value="{{ cp.telephone|default('')|e('html_attr') }}" class="form-control input-sm" placeholder="+380...">
+                    <input type="text" name="contact_points[{{ idx }}][contact_type]" value="{{ cp.contact_type|default('customer service')|e('html_attr') }}" class="form-control input-sm">
                     <button type="button" class="btn btn-danger btn-sm btn-remove-contactpoint"><i class="fa fa-trash"></i></button>
                 </div>
                 {% for area in cp.area_served|default([]) %}
-                <input type="text" name="contact_points[{{ idx }}][area_served][]" value="{{ area }}" class="form-control input-sm" placeholder="Area" style="margin-bottom:3px;">
+                <input type="text" name="contact_points[{{ idx }}][area_served][]" value="{{ area|e('html_attr') }}" class="form-control input-sm" placeholder="Area" style="margin-bottom:3px;">
                 {% endfor %}
                 <input type="text" name="contact_points[{{ idx }}][area_served][]" value="" class="form-control input-sm" placeholder="Area (optional)" style="margin-bottom:3px;">
                 {% for lg in cp.available_language|default([]) %}
-                <input type="text" name="contact_points[{{ idx }}][available_language][]" value="{{ lg }}" class="form-control input-sm" placeholder="Language" style="margin-bottom:3px;">
+                <input type="text" name="contact_points[{{ idx }}][available_language][]" value="{{ lg|e('html_attr') }}" class="form-control input-sm" placeholder="Language" style="margin-bottom:3px;">
                 {% endfor %}
                 <input type="text" name="contact_points[{{ idx }}][available_language][]" value="" class="form-control input-sm" placeholder="Language (optional)">
             </div>
@@ -246,7 +246,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_has_map }}</label>
     <div class="col-sm-9">
-        <input type="url" name="has_map" value="{{ has_map }}" class="form-control" placeholder="https://maps.google.com/?q=...">
+        <input type="url" name="has_map" value="{{ has_map|e('html_attr') }}" class="form-control" placeholder="https://maps.google.com/?q=...">
     </div>
 </div>
 
@@ -277,7 +277,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_breadcrumb_home_label }}</label>
     <div class="col-sm-9">
-        <input type="text" name="breadcrumb_home_label" value="{{ breadcrumb_home_label }}" class="form-control">
+        <input type="text" name="breadcrumb_home_label" value="{{ breadcrumb_home_label|e('html_attr') }}" class="form-control">
         <p class="help-block">{{ help_breadcrumb_home_label }}</p>
     </div>
 </div>

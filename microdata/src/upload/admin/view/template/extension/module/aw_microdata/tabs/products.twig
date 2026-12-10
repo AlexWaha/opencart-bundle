@@ -35,14 +35,14 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_min_reviews }}</label>
     <div class="col-sm-9">
-        <input type="number" name="min_reviews" value="{{ min_reviews }}" class="form-control" min="0">
+        <input type="number" name="min_reviews" value="{{ min_reviews|e('html_attr') }}" class="form-control" min="0">
     </div>
 </div>
 
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_min_rating }}</label>
     <div class="col-sm-9">
-        <input type="number" name="min_rating" value="{{ min_rating }}" class="form-control" min="1" max="5" step="0.1">
+        <input type="number" name="min_rating" value="{{ min_rating|e('html_attr') }}" class="form-control" min="1" max="5" step="0.1">
     </div>
 </div>
 
@@ -76,7 +76,7 @@
 <div class="form-group">
     <label class="col-sm-3 control-label">{{ entry_unit_quantity }}</label>
     <div class="col-sm-9">
-        <input type="number" name="unit_quantity" value="{{ unit_quantity }}" class="form-control" min="0" step="0.01">
+        <input type="number" name="unit_quantity" value="{{ unit_quantity|e('html_attr') }}" class="form-control" min="0" step="0.01">
     </div>
 </div>
 
@@ -184,11 +184,11 @@
         <div class="row" style="margin-top:10px;">
             <div class="col-sm-3">
                 <label>{{ text_shipping_rate }}</label>
-                <input type="text" name="shipping_rate_value" value="{{ shipping_rate_value }}" class="form-control input-sm" placeholder="0">
+                <input type="text" name="shipping_rate_value" value="{{ shipping_rate_value|e('html_attr') }}" class="form-control input-sm" placeholder="0">
             </div>
             <div class="col-sm-2">
                 <label>{{ text_currency }}</label>
-                <input type="text" name="shipping_rate_currency" value="{{ shipping_rate_currency }}" class="form-control input-sm" maxlength="3" placeholder="UAH">
+                <input type="text" name="shipping_rate_currency" value="{{ shipping_rate_currency|e('html_attr') }}" class="form-control input-sm" maxlength="3" placeholder="UAH">
             </div>
             <div class="col-sm-3">
                 <label>{{ text_destination_country }}</label>
@@ -211,19 +211,19 @@
         <div class="row" style="margin-top:10px;">
             <div class="col-sm-3">
                 <label>{{ text_handling_min }}</label>
-                <input type="number" name="handling_min" value="{{ handling_min }}" class="form-control input-sm" min="0">
+                <input type="number" name="handling_min" value="{{ handling_min|e('html_attr') }}" class="form-control input-sm" min="0">
             </div>
             <div class="col-sm-3">
                 <label>{{ text_handling_max }}</label>
-                <input type="number" name="handling_max" value="{{ handling_max }}" class="form-control input-sm" min="0">
+                <input type="number" name="handling_max" value="{{ handling_max|e('html_attr') }}" class="form-control input-sm" min="0">
             </div>
             <div class="col-sm-3">
                 <label>{{ text_transit_min }}</label>
-                <input type="number" name="transit_min" value="{{ transit_min }}" class="form-control input-sm" min="0">
+                <input type="number" name="transit_min" value="{{ transit_min|e('html_attr') }}" class="form-control input-sm" min="0">
             </div>
             <div class="col-sm-3">
                 <label>{{ text_transit_max }}</label>
-                <input type="number" name="transit_max" value="{{ transit_max }}" class="form-control input-sm" min="0">
+                <input type="number" name="transit_max" value="{{ transit_max|e('html_attr') }}" class="form-control input-sm" min="0">
             </div>
         </div>
     </div>
@@ -277,7 +277,7 @@
             </div>
             <div class="col-sm-3">
                 <label>{{ text_return_days }}</label>
-                <input type="number" name="return_days" value="{{ return_days }}" class="form-control input-sm" min="0">
+                <input type="number" name="return_days" value="{{ return_days|e('html_attr') }}" class="form-control input-sm" min="0">
             </div>
         </div>
         <div class="row" style="margin-top:10px;">
