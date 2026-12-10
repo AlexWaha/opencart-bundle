@@ -63,7 +63,7 @@
             <label class="col-sm-3 control-label">{{ entry_meta_title }}</label>
             <div class="col-sm-9">
                 <input type="text" name="seo[meta_title][{{ language.language_id }}]"
-                       value="{{ seo.meta_title[language.language_id] ?? '' }}"
+                       value="{{ (seo.meta_title[language.language_id] ?? '')|e('html_attr') }}"
                        class="form-control">
             </div>
         </div>
@@ -71,14 +71,14 @@
             <label class="col-sm-3 control-label">{{ entry_meta_description }}</label>
             <div class="col-sm-9">
                 <textarea name="seo[meta_description][{{ language.language_id }}]"
-                          rows="3" class="form-control">{{ seo.meta_description[language.language_id] ?? '' }}</textarea>
+                          rows="3" class="form-control">{{ (seo.meta_description[language.language_id] ?? '')|e }}</textarea>
             </div>
         </div>
         <div class="form-group">
             <label class="col-sm-3 control-label">{{ entry_meta_h1 }}</label>
             <div class="col-sm-9">
                 <input type="text" name="seo[meta_h1][{{ language.language_id }}]"
-                       value="{{ seo.meta_h1[language.language_id] ?? '' }}"
+                       value="{{ (seo.meta_h1[language.language_id] ?? '')|e('html_attr') }}"
                        class="form-control">
             </div>
         </div>

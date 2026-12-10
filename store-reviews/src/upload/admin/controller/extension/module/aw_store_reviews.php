@@ -9,7 +9,7 @@
 
 class ControllerExtensionModuleAwStoreReviews extends Controller
 {
-    public const VERSION = '1.0.1';
+    public const VERSION = '1.0.3';
 
     private string $moduleName = 'aw_store_reviews';
     private \Alexwaha\Config $moduleConfig;
