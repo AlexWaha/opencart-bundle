@@ -10,7 +10,7 @@
 
 class ControllerExtensionModuleAwRedirect extends Controller
 {
-    public const VERSION = '1.0.1';
+    public const VERSION = '1.0.2';
 
     private string $moduleName = 'aw_redirect';
 
@@ -270,7 +270,7 @@ class ControllerExtensionModuleAwRedirect extends Controller
                 'url' => $row['url'],
                 'hits' => (int) $row['hits'],
                 'date_modified' => date('d.m.Y H:i', strtotime($row['date_modified'])),
-                'create' => $this->link('/add', '&source=' . urlencode($row['url'])),
+                'create' => $this->link('/add', '&source=' . urlencode($this->decodePath($row['url']))),
             ];
         }
 
@@ -338,7 +338,7 @@ class ControllerExtensionModuleAwRedirect extends Controller
 
                 if ($log) {
                     $this->model_extension_module_aw_redirect->addRedirect([
-                        'source' => $log['url'],
+                        'source' => $this->decodePath($log['url']),
                         'target' => '/',
                         'match_query' => strpos($log['url'], '?') !== false ? 1 : 0,
                         'status_code' => 301,
@@ -354,6 +354,14 @@ class ControllerExtensionModuleAwRedirect extends Controller
         }
 
         $this->response->redirect($this->link('/log'));
+    }
+
+    private function decodePath(string $url): string
+    {
+        $parts = explode('?', $url, 2);
+        $parts[0] = rawurldecode($parts[0]);
+
+        return implode('?', $parts);
     }
 
     // --- Settings ---

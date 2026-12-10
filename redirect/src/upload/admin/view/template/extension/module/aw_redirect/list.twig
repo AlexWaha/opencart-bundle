@@ -91,8 +91,8 @@
                                 {% for r in redirects %}
                                     <tr>
                                         <td class="text-center"><input type="checkbox" name="selected[]" value="{{ r.redirect_id }}"/></td>
-                                        <td><span class="badge-code">{{ r.source }}</span></td>
-                                        <td><span class="badge-code">{{ r.target }}</span></td>
+                                        <td><span class="badge-code">{{ r.source|e }}</span></td>
+                                        <td><span class="badge-code">{{ r.target|e }}</span></td>
                                         <td class="text-center">
                                             {% if r.match_type %}
                                                 <span class="label label-warning">{{ text_wildcard }}</span>

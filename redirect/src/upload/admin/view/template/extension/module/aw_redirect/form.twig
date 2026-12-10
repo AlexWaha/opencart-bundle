@@ -29,7 +29,7 @@
                     <div class="form-group required">
                         <label class="col-sm-3 control-label" for="input-source">{{ entry_source }}</label>
                         <div class="col-xs-9 col-sm-6">
-                            <input type="text" name="source" value="{{ source }}" placeholder="/old-page or /blog/*" id="input-source" class="form-control"/>
+                            <input type="text" name="source" value="{{ source|e('html_attr') }}" placeholder="/old-page or /blog/*" id="input-source" class="form-control"/>
                             {% if error.source %}<div class="text-danger">{{ error.source }}</div>{% endif %}
                             <p class="help-block">{{ help_source }}</p>
                         </div>
@@ -47,7 +47,7 @@
                     <div class="form-group required">
                         <label class="col-sm-3 control-label" for="input-target">{{ entry_target }}</label>
                         <div class="col-xs-9 col-sm-6">
-                            <input type="text" name="target" value="{{ target }}" placeholder="/new-page or https://..." id="input-target" class="form-control"/>
+                            <input type="text" name="target" value="{{ target|e('html_attr') }}" placeholder="/new-page or https://..." id="input-target" class="form-control"/>
                             {% if error.target %}<div class="text-danger">{{ error.target }}</div>{% endif %}
                             <p class="help-block">{{ help_target }}</p>
                         </div>

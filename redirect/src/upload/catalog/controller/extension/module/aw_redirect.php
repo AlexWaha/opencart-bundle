@@ -95,15 +95,16 @@ class ControllerExtensionModuleAwRedirect extends Controller
             return;
         }
 
-        [$path, $query] = $this->requestParts();
+        [$path, $query, $rawPath] = $this->requestParts();
         $url = $path . ($query !== '' ? '?' . $query : '');
+        $rawUrl = $rawPath . ($query !== '' ? '?' . $query : '');
 
         if ($url === '' || $this->isIgnored($url)) {
             return;
         }
 
         $this->getModel()->logNotFound(
-            $url,
+            $rawUrl,
             $this->request->server['HTTP_REFERER'] ?? '',
             $this->request->server['HTTP_USER_AGENT'] ?? '',
             (int) $this->config->get('config_store_id'),
@@ -118,7 +119,8 @@ class ControllerExtensionModuleAwRedirect extends Controller
     {
         $uri = $this->request->server['REQUEST_URI'] ?? '';
         $parts = explode('?', $uri, 2);
-        $path = rawurldecode($parts[0]);
+        $rawPath = $parts[0];
+        $path = rawurldecode($rawPath);
         $query = $parts[1] ?? '';
 
         $base = rtrim((string) parse_url(defined('HTTP_SERVER') ? HTTP_SERVER : '', PHP_URL_PATH), '/');
@@ -127,7 +129,11 @@ class ControllerExtensionModuleAwRedirect extends Controller
             $path = substr($path, strlen($base));
         }
 
-        return ['/' . ltrim($path, '/'), $query];
+        if ($base !== '' && strpos($rawPath, $base) === 0) {
+            $rawPath = substr($rawPath, strlen($base));
+        }
+
+        return ['/' . ltrim($path, '/'), $query, '/' . ltrim($rawPath, '/')];
     }
 
     private function buildTargetUrl(string $target): string

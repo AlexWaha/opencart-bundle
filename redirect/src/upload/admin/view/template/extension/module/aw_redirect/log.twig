@@ -63,7 +63,7 @@
                                 {% for log in logs %}
                                     <tr>
                                         <td class="text-center"><input type="checkbox" name="selected[]" value="{{ log.log_id }}"/></td>
-                                        <td><span class="badge-code">{{ log.url }}</span></td>
+                                        <td><span class="badge-code">{{ log.url|e }}</span></td>
                                         <td class="text-center">{{ log.hits }}</td>
                                         <td class="text-center">{{ log.date_modified }}</td>
                                         <td class="text-right">

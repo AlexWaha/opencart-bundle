@@ -14,6 +14,8 @@ class ModelExtensionModuleAwRedirect extends Model
 
     private const EXACT_CACHE_LIMIT = 5000;
 
+    private const MAX_404_LOG_ROWS = 10000;
+
     /**
      * Resolve an incoming request to a redirect rule.
      * Returns ['redirect_id', 'target', 'status_code'] or null.
@@ -154,6 +156,17 @@ class ModelExtensionModuleAwRedirect extends Model
     {
         $url = substr($url, 0, 2048);
         $hash = md5($this->normalizeUrl($url));
+
+        $exists = (bool) $this->db->query("SELECT 1 FROM `" . DB_PREFIX . "aw_redirect_404`
+            WHERE url_hash = '" . $this->db->escape($hash) . "' LIMIT 1")->num_rows;
+
+        if (!$exists) {
+            $total = (int) ($this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "aw_redirect_404`")->row['total'] ?? 0);
+
+            if ($total >= self::MAX_404_LOG_ROWS) {
+                return;
+            }
+        }
 
         $this->db->query("INSERT INTO `" . DB_PREFIX . "aw_redirect_404` SET
             url = '" . $this->db->escape($url) . "',
