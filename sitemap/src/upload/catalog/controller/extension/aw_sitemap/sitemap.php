@@ -80,6 +80,11 @@ class ControllerExtensionAwSitemapSitemap extends Controller
     private function generateStatic(): array
     {
         $folder = $this->moduleConfig->get('folder', 'sitemap');
+
+        if (!preg_match('/^[a-z0-9_-]+$/i', $folder)) {
+            return [];
+        }
+
         $shardSize = max(100, min(50000, (int)$this->moduleConfig->get('shard_size', 5000)));
 
         $baseDir = str_replace('catalog', $folder, DIR_APPLICATION);
