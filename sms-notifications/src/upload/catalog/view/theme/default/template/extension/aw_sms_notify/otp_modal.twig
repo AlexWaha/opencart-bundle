@@ -3,10 +3,10 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                <h4 class="modal-title" id="aw-otp-modal-title">{{ otp_modal_title }}</h4>
+                <h4 class="modal-title" id="aw-otp-modal-title">{{ otp_modal_title|e }}</h4>
             </div>
             <div class="modal-body">
-                <p class="aw-otp-text">{{ otp_modal_text }}</p>
+                <p class="aw-otp-text">{{ otp_modal_text|e }}</p>
                 <div class="aw-otp-phone-row">
                     <span class="aw-otp-phone-label">{{ entry_phone }}:</span>
                     <strong id="aw-otp-phone-display"></strong>

@@ -66,8 +66,8 @@ final class Smsfly
             $xmlData = '<?xml version="1.0" encoding="utf-8"?>';
             $xmlData .= '<request>';
             $xmlData .= '<operation>SENDSMS</operation>';
-            $xmlData .= '<message start_time="' . $start_time . '" end_time="' . $end_time . '" lifetime="' . $lifetime . '" rate="' . $rate . '" desc="' . $this->from . '" source="' . $this->from . '">';
-            $xmlData .= '<body>' . $this->message . '</body>';
+            $xmlData .= '<message start_time="' . $start_time . '" end_time="' . $end_time . '" lifetime="' . $lifetime . '" rate="' . $rate . '" desc="' . htmlspecialchars($this->from, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '" source="' . htmlspecialchars($this->from, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '">';
+            $xmlData .= '<body>' . htmlspecialchars($this->message, ENT_XML1, 'UTF-8') . '</body>';
             $xmlData .= '<recipient>' . $this->to . '</recipient>';
             $xmlData .= '</message>';
             $xmlData .= '</request>';
@@ -82,8 +82,8 @@ final class Smsfly
                 $xmlData = '<?xml version="1.0" encoding="utf-8"?>';
                 $xmlData .= '<request>';
                 $xmlData .= '<operation>SENDSMS</operation>';
-                $xmlData .= '<message start_time="' . $start_time . '" end_time="' . $end_time . '" lifetime="' . $lifetime . '" rate="' . $rate . '" desc="' . $this->from . '" source="' . $this->from . '">';
-                $xmlData .= '<body>' . $this->message . '</body>';
+                $xmlData .= '<message start_time="' . $start_time . '" end_time="' . $end_time . '" lifetime="' . $lifetime . '" rate="' . $rate . '" desc="' . htmlspecialchars($this->from, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '" source="' . htmlspecialchars($this->from, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '">';
+                $xmlData .= '<body>' . htmlspecialchars($this->message, ENT_XML1, 'UTF-8') . '</body>';
                 foreach ($numbers as $number) {
                     $xmlData .= '<recipient>' . $number . '</recipient>';
                 }
@@ -120,7 +120,6 @@ final class Smsfly
     {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_USERPWD, $this->username . ':' . $this->password);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_URL, $this->baseurl);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [

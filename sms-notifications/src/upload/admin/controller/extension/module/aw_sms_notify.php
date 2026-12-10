@@ -14,7 +14,7 @@ use Alexwaha\SmsNotify\SmsDispatcher;
 
 class ControllerExtensionModuleAwSmsNotify extends Controller
 {
-    public const VERSION = '1.0.1';
+    public const VERSION = '1.0.2';
 
     private string $moduleName = 'aw_sms_notify';
     private \Alexwaha\Config $moduleConfig;
@@ -319,6 +319,12 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
     public function sendMessage()
     {
         $json = [];
+
+        if (! $this->user->hasPermission('modify', 'extension/module/' . $this->moduleName)) {
+            $this->response->setOutput(json_encode(['error' => $this->language->get('error_permission')]));
+
+            return;
+        }
 
         $this->load->model('sale/order');
         $this->load->model('extension/module/' . $this->moduleName);

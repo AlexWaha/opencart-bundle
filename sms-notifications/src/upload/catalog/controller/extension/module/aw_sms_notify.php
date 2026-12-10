@@ -14,6 +14,12 @@ use Alexwaha\SmsNotify\SmsDispatcher;
 
 class ControllerExtensionModuleAwSmsNotify extends Controller
 {
+    private const OTP_RATE_LIMIT_TTL = 3600;
+
+    private const OTP_RATE_LIMIT_MAX_PER_PHONE = 5;
+
+    private const OTP_RATE_LIMIT_MAX_PER_IP = 20;
+
     private string $moduleName = 'aw_sms_notify';
 
     private \Alexwaha\Config $moduleConfig;
@@ -22,7 +28,7 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
     {
         parent::__construct($registry);
 
-        $this->moduleConfig = $this->awCore->getConfig($this->moduleName);
+        $this->moduleConfig = new \Alexwaha\Config($this->awCore->getConfig($this->moduleName)->all());
     }
 
     public function order(&$route, &$args)
@@ -108,11 +114,24 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
     {
         $this->load->language('extension/module/' . $this->moduleName);
 
+        if (!$this->isOtpEnabled()) {
+            $this->respondJson(['error' => $this->language->get('error_otp_gateway')]);
+
+            return;
+        }
+
         $rawPhone = (string) ($this->request->post['phone'] ?? '');
         $phone = $this->normalizePhone($rawPhone);
+        $canonicalPhone = $this->canonicalPhone($rawPhone);
 
         if (!$this->isValidPhone($phone)) {
             $this->respondJson(['error' => $this->language->get('error_otp_invalid_phone')]);
+
+            return;
+        }
+
+        if (!$this->checkOtpRateLimit($canonicalPhone)) {
+            $this->respondJson(['error' => $this->language->get('error_otp_lockout')]);
 
             return;
         }
@@ -123,7 +142,7 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
         $sessionPhone = (string) ($session['phone'] ?? '');
         $lockoutUntil = (int) ($session['lockout_until'] ?? 0);
 
-        if ($lockoutUntil > $now && $sessionPhone === $phone) {
+        if ($lockoutUntil > $now && $sessionPhone === $canonicalPhone) {
             $retryAfter = $lockoutUntil - $now;
 
             $this->respondJson([
@@ -153,7 +172,7 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
         $resendCount = (int) ($session['resend_count'] ?? 0);
         $wasVerified = !empty($session['verified_phone']);
 
-        if ($sessionPhone !== $phone || $wasVerified) {
+        if ($sessionPhone !== $canonicalPhone || $wasVerified) {
             $resendCount = 0;
         } elseif ($lastRequest > 0) {
             $resendCount++;
@@ -195,7 +214,7 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
         $resendsLeft = $maxResends - $resendCount;
 
         $this->setOtpSession([
-            'phone'             => $phone,
+            'phone'             => $canonicalPhone,
             'code'              => $code,
             'expires_at'        => $now + $ttl,
             'attempts'          => 0,
@@ -227,13 +246,14 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
 
         $rawPhone = (string) ($this->request->post['phone'] ?? '');
         $phone = $this->normalizePhone($rawPhone);
+        $canonicalPhone = $this->canonicalPhone($rawPhone);
         $code = preg_replace('/\D/', '', (string) ($this->request->post['code'] ?? ''));
 
         $session = $this->getOtpSession();
         $now = time();
         $maxAttempts = (int) $this->moduleConfig->get('otp_max_attempts', 5);
 
-        if (empty($session['phone']) || empty($session['code']) || $session['phone'] !== $phone) {
+        if (empty($session['phone']) || empty($session['code']) || $session['phone'] !== $canonicalPhone) {
             $this->respondJson(['error' => $this->language->get('error_otp_required')]);
 
             return;
@@ -273,7 +293,7 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
 
         $session['attempts'] = $attempts;
         $session['code'] = null;
-        $session['verified_phone'] = $phone;
+        $session['verified_phone'] = $canonicalPhone;
         $session['verified_at'] = $now;
         $session['verified_token'] = $token;
 
@@ -580,6 +600,17 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
         return ($hasPlus ? '+' : '') . $digits;
     }
 
+    private function canonicalPhone(string $raw): string
+    {
+        $digits = preg_replace('/\D/', '', $raw);
+
+        if (strpos($digits, '00') === 0) {
+            $digits = substr($digits, 2);
+        }
+
+        return $digits;
+    }
+
     /**
      * Basic phone validation: at least 7 digits.
      *
@@ -618,6 +649,26 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
         unset($this->session->data['aw_otp']);
     }
 
+    private function checkOtpRateLimit(string $phone): bool
+    {
+        $ip = (string) ($this->request->server['REMOTE_ADDR'] ?? '');
+
+        $phoneKey = 'aw_sms_notify.otp_rate.' . md5($phone);
+        $ipKey = 'aw_sms_notify.otp_rate.' . md5($ip);
+
+        $phoneCount = (int) ($this->cache->get($phoneKey) ?? 0);
+        $ipCount = (int) ($this->cache->get($ipKey) ?? 0);
+
+        if ($phoneCount >= self::OTP_RATE_LIMIT_MAX_PER_PHONE || $ipCount >= self::OTP_RATE_LIMIT_MAX_PER_IP) {
+            return false;
+        }
+
+        $this->cache->set($phoneKey, $phoneCount + 1, self::OTP_RATE_LIMIT_TTL);
+        $this->cache->set($ipKey, $ipCount + 1, self::OTP_RATE_LIMIT_TTL);
+
+        return true;
+    }
+
     /**
      * Whether the OTP feature is globally enabled.
      *
@@ -646,7 +697,7 @@ class ControllerExtensionModuleAwSmsNotify extends Controller
             return false;
         }
 
-        $normalized = $this->normalizePhone($phone);
+        $normalized = $this->canonicalPhone($phone);
 
         if ($verifiedPhone !== $normalized) {
             return false;

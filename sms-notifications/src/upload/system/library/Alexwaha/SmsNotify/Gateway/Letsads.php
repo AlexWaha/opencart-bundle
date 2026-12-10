@@ -67,8 +67,8 @@ final class LetsAds
             $xml .= '<password>' . $this->password . '</password>';
             $xml .= '</auth>';
             $xml .= '<message>';
-            $xml .= '<from>' . $this->from . '</from>';
-            $xml .= '<text>' . $this->message . '</text>';
+            $xml .= '<from>' . htmlspecialchars($this->from, ENT_XML1, 'UTF-8') . '</from>';
+            $xml .= '<text>' . htmlspecialchars($this->message, ENT_XML1, 'UTF-8') . '</text>';
             $xml .= '<recipient>' . $this->to . '</recipient>';
             if ($this->copy) {
                 $numbers = explode(',', $this->copy);
@@ -141,8 +141,6 @@ final class LetsAds
     private function sendRequest($xml)
     {
         $ch = curl_init($this->baseurl);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         curl_setopt($ch, CURLOPT_HEADER, 0);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $xml);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);

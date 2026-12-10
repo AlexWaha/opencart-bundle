@@ -36,7 +36,7 @@ class SmsDispatcher
 
         $data = $this->cleanPhoneNumber($data);
 
-        $log = new \Log($logFileName . '.log');
+        $log = new \Log(basename($logFileName) . '.log');
 
         $this->gateway = new $className($data, $log);
     }

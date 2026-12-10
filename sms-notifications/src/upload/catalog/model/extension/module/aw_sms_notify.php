@@ -22,7 +22,7 @@ class ModelExtensionModuleAwSmsNotify extends Model
     {
         parent::__construct($registry);
 
-        $this->moduleConfig = $this->awCore->getConfig($this->moduleName);
+        $this->moduleConfig = new \Alexwaha\Config($this->awCore->getConfig($this->moduleName)->all());
     }
     public function send($data)
     {
@@ -442,9 +442,9 @@ class ModelExtensionModuleAwSmsNotify extends Model
         $data['product_total'] = $query_order_product_total->row['total'];
         $data['products'] = $products;
 
-        $message = $this->awCore->render($template, $data, true);
+        $template = html_entity_decode($template, ENT_QUOTES, 'UTF-8');
 
-        $result = html_entity_decode($message, ENT_QUOTES, 'UTF-8');
+        $result = $this->awCore->render($template, $data, true);
 
         if ($this->moduleConfig->get('sms_notify_translit')) {
             return $this->awCore->cyrillicToLatin($result);

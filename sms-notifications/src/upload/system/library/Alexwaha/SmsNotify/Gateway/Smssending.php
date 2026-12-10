@@ -62,8 +62,8 @@ final class Smssending
             $xml .= '<data>';
             $xml .= '<login>' . $this->username . '</login>';
             $xml .= '<password>' . $this->password . '</password>';
-            $xml .= '<source>' . $this->from . '</source>';
-            $xml .= '<text>' . $this->message . '</text>';
+            $xml .= '<source>' . htmlspecialchars($this->from, ENT_XML1, 'UTF-8') . '</source>';
+            $xml .= '<text>' . htmlspecialchars($this->message, ENT_XML1, 'UTF-8') . '</text>';
             $xml .= "<to number='" . $this->to . "'></to>";
             $xml .= '</data>';
 
@@ -92,8 +92,8 @@ final class Smssending
                 $xml_multi .= '<data>';
                 $xml_multi .= '<login>' . $this->username . '</login>';
                 $xml_multi .= '<password>' . $this->password . '</password>';
-                $xml_multi .= '<source>' . $this->from . '</source>';
-                $xml_multi .= '<text>' . $this->message . '</text>';
+                $xml_multi .= '<source>' . htmlspecialchars($this->from, ENT_XML1, 'UTF-8') . '</source>';
+                $xml_multi .= '<text>' . htmlspecialchars($this->message, ENT_XML1, 'UTF-8') . '</text>';
                 foreach ($numbers as $number) {
                     $xml_multi .= "<to number='" . $number . "'></to>";
                 }
@@ -207,8 +207,6 @@ final class Smssending
         curl_setopt($ch, CURLOPT_TIMEOUT, 10);
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $xml);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
 
         $result = curl_exec($ch);
         curl_close($ch);

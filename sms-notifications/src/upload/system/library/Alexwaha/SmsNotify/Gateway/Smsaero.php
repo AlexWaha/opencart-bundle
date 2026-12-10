@@ -127,8 +127,6 @@ final class Smsaero
             CURLOPT_FORBID_REUSE => 1,
             CURLOPT_TIMEOUT => 10,
             CURLOPT_POSTFIELDS => http_build_query($params),
-            CURLOPT_SSL_VERIFYPEER => 0,
-            CURLOPT_SSL_VERIFYHOST => 0,
             CURLOPT_USERPWD => $this->username . ':' . $this->password,
             CURLOPT_HTTPAUTH => CURLAUTH_BASIC,
         ];

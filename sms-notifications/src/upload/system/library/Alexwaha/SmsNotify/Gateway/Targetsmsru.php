@@ -181,8 +181,6 @@ final class Targetsmsru
         curl_setopt($ch, CURLOPT_POSTFIELDS, $param_json);
         curl_setopt($ch, CURLOPT_TIMEOUT, 600);
         curl_setopt($ch, CURLOPT_URL, $this->baseurl);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
 
         $response = curl_exec($ch);
         curl_close($ch);
