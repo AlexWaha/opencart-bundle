@@ -31,7 +31,7 @@ class ControllerExtensionModuleAwGdprConsent extends Controller
 
     private function isEnabled(): bool
     {
-        return $this->moduleConfig !== null && $this->moduleConfig->get('status', false);
+        return $this->moduleConfig !== null && !empty($this->moduleConfig->all()['status']);
     }
 
     /**
@@ -78,8 +78,9 @@ class ControllerExtensionModuleAwGdprConsent extends Controller
     {
         $languageId = (int) $this->config->get('config_language_id');
 
-        $title = $this->moduleConfig->get('title', []);
-        $message = $this->moduleConfig->get('message', []);
+        $stored = $this->moduleConfig->all();
+        $title = $stored['title'] ?? [];
+        $message = $stored['message'] ?? [];
 
         $this->params['title'] = !empty($title[$languageId])
             ? $title[$languageId]
@@ -92,7 +93,7 @@ class ControllerExtensionModuleAwGdprConsent extends Controller
         $this->params['theme'] = $this->moduleConfig->get('theme', 'light');
         $this->params['accent_color'] = $this->moduleConfig->get('accent_color', '#0937cc');
 
-        $policyPage = (int) $this->moduleConfig->get('policy_page', 0);
+        $policyPage = (int) ($stored['policy_page'] ?? 0);
         $this->params['policy_link'] = $policyPage
             ? $this->url->link('information/information', 'information_id=' . $policyPage)
             : '';
