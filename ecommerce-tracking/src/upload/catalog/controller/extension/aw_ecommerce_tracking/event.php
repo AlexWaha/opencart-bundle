@@ -254,7 +254,7 @@ class ControllerExtensionAwEcommerceTrackingEvent extends Controller
                 return;
             }
 
-            $measurementId = trim((string) $config->get('ga4_measurement_id', ''));
+            $measurementId = trim((string) ($config->all()['ga4_measurement_id'] ?? ''));
             $cookieSuffix = (strpos($measurementId, 'G-') === 0) ? substr($measurementId, 2) : '';
             $gaSessionCookie = $cookieSuffix !== '' ? ($this->request->cookie['_ga_' . $cookieSuffix] ?? null) : null;
 

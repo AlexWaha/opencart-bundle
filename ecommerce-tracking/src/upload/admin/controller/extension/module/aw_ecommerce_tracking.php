@@ -9,7 +9,7 @@
 
 class ControllerExtensionModuleAwEcommerceTracking extends Controller
 {
-    public const VERSION = '2.1.0';
+    public const VERSION = '2.1.1';
 
     private string $moduleName = 'aw_ecommerce_tracking';
 

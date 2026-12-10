@@ -402,9 +402,10 @@ class ModelExtensionModuleAwEcommerceTracking extends Model
     public function sendMetaCapiPurchase(int $orderId): void
     {
         $config = $this->awCore->getConfig('aw_ecommerce_tracking');
+        $configValues = $config->all();
 
-        $pixelId = trim((string) $config->get('meta_pixel_id', ''));
-        $capiToken = trim((string) ($config->all()['meta_capi_token'] ?? ''));
+        $pixelId = trim((string) ($configValues['meta_pixel_id'] ?? ''));
+        $capiToken = trim((string) ($configValues['meta_capi_token'] ?? ''));
 
         if ($pixelId === '' || $capiToken === '') {
             return;
@@ -434,10 +435,10 @@ class ModelExtensionModuleAwEcommerceTracking extends Model
             return;
         }
 
-        $purchaseValueMode = (string) $config->get('purchase_value_mode', 'order_total');
-        $priceWithTax = (bool) $config->get('price_with_tax', true);
+        $purchaseValueMode = (string) ($configValues['purchase_value_mode'] ?? 'order_total');
+        $priceWithTax = (bool) ($configValues['price_with_tax'] ?? true);
         $event = $this->buildMetaPurchaseEvent($orderId, $order, $items, $purchaseValueMode, $priceWithTax);
-        $testEventCode = trim((string) $config->get('meta_test_event_code', ''));
+        $testEventCode = trim((string) ($configValues['meta_test_event_code'] ?? ''));
 
         if (!$this->sendMetaCapiRequest($pixelId, $capiToken, $event, $testEventCode)) {
             $this->releaseMetaPurchaseClaim($orderId);

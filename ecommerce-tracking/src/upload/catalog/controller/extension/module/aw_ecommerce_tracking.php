@@ -33,7 +33,7 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
             return '';
         }
 
-        $codeConfig = (string) $this->moduleConfig->get('tracking_code', '');
+        $codeConfig = (string) ($this->moduleConfig->all()['tracking_code'] ?? '');
 
         return html_entity_decode($codeConfig, ENT_QUOTES, 'UTF-8');
     }
@@ -44,7 +44,7 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
             return '';
         }
 
-        $codeConfig = (string) $this->moduleConfig->get('tracking_code_body', '');
+        $codeConfig = (string) ($this->moduleConfig->all()['tracking_code_body'] ?? '');
 
         return html_entity_decode($codeConfig, ENT_QUOTES, 'UTF-8');
     }
@@ -391,7 +391,7 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
         }
 
         $currencyValue = (float) ($orderInfo['currency_value'] ?? 0) ?: 1.0;
-        $purchaseValueMode = (string) $this->moduleConfig->get('purchase_value_mode', 'order_total');
+        $purchaseValueMode = (string) ($this->moduleConfig->all()['purchase_value_mode'] ?? 'order_total');
 
         $items = [];
         $itemsValueExTax = 0;
@@ -415,15 +415,17 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
             ],
         ];
 
-        if ($this->moduleConfig->get('include_tax', true) && $orderTotals['tax'] > 0) {
+        $moduleConfigValues = $this->moduleConfig->all();
+
+        if (($moduleConfigValues['include_tax'] ?? true) && $orderTotals['tax'] > 0) {
             $data['ecommerce']['tax'] = round((float) $orderTotals['tax'] * $currencyValue, 2);
         }
 
-        if ($this->moduleConfig->get('include_shipping', true) && $orderTotals['shipping'] > 0) {
+        if (($moduleConfigValues['include_shipping'] ?? true) && $orderTotals['shipping'] > 0) {
             $data['ecommerce']['shipping'] = round((float) $orderTotals['shipping'] * $currencyValue, 2);
         }
 
-        if ($this->moduleConfig->get('include_coupons', true) && !empty($orderTotals['coupons'])) {
+        if (($moduleConfigValues['include_coupons'] ?? true) && !empty($orderTotals['coupons'])) {
             $data['ecommerce']['coupon'] = implode(', ', $orderTotals['coupons']);
         }
 
@@ -436,7 +438,7 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
 
         $price = (float) ($product['price'] ?? 0);
 
-        if ($purchaseValueMode !== 'items_only' && $this->moduleConfig->get('price_with_tax', true)) {
+        if ($purchaseValueMode !== 'items_only' && ($this->moduleConfig->all()['price_with_tax'] ?? true)) {
             $price += (float) ($product['tax'] ?? 0);
         }
 
@@ -493,7 +495,7 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
             return '';
         }
 
-        $customDimensions = $this->moduleConfig->get('custom_dimensions', '');
+        $customDimensions = (string) ($this->moduleConfig->all()['custom_dimensions'] ?? '');
         if ($customDimensions) {
             $custom = json_decode($customDimensions, true);
             if (is_array($custom)) {
@@ -537,7 +539,7 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
             return '';
         }
 
-        $customDimensions = $this->moduleConfig->get('custom_dimensions', '');
+        $customDimensions = (string) ($this->moduleConfig->all()['custom_dimensions'] ?? '');
         if ($customDimensions && !empty($eventData)) {
             $custom = json_decode($customDimensions, true);
             if (is_array($custom)) {
@@ -843,8 +845,9 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
             return '';
         }
 
-        $measurementId = trim((string) $this->moduleConfig->get('ga4_measurement_id', ''));
-        $apiSecret = trim((string) $this->moduleConfig->get('ga4_api_secret', ''));
+        $trackingConfig = $this->moduleConfig->all();
+        $measurementId = trim((string) ($trackingConfig['ga4_measurement_id'] ?? ''));
+        $apiSecret = trim((string) ($trackingConfig['ga4_api_secret'] ?? ''));
 
         if ($measurementId === '' || $apiSecret === '') {
             return '';
@@ -899,7 +902,7 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
             ],
         ];
 
-        $debug = (bool) $this->moduleConfig->get('ga4_mp_debug', false);
+        $debug = (bool) ($trackingConfig['ga4_mp_debug'] ?? false);
 
         $endpoint = ($debug
             ? 'https://www.google-analytics.com/debug/mp/collect'
@@ -1217,6 +1220,7 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
         }
 
         $config = $this->moduleConfig;
+        $configValues = $config->all();
 
         return [
             'enabled' => true,
@@ -1229,17 +1233,17 @@ class ControllerExtensionModuleAwEcommerceTracking extends Controller
             'trackCoupon' => (bool) $config->get('track_coupon', true),
             'trackShippingInfo' => (bool) $config->get('track_shipping_info', true),
             'trackPaymentInfo' => (bool) $config->get('track_payment_info', true),
-            'ga4MeasurementId' => trim((string) $config->get('ga4_measurement_id', '')),
+            'ga4MeasurementId' => trim((string) ($configValues['ga4_measurement_id'] ?? '')),
             'needsIdCapture' => empty($this->session->data['awGa4ClientId']),
             'metaEnabled' => $this->isMetaEnabled(),
-            'metaPixelId' => trim((string) $config->get('meta_pixel_id', '')),
+            'metaPixelId' => trim((string) ($configValues['meta_pixel_id'] ?? '')),
             'metaConsentOptIn' => !$this->isGdprConsentActive(),
         ];
     }
 
     private function isMetaEnabled(): bool
     {
-        return trim((string) $this->moduleConfig->get('meta_pixel_id', '')) !== '';
+        return trim((string) ($this->moduleConfig->all()['meta_pixel_id'] ?? '')) !== '';
     }
 
     private function isGdprConsentActive(): bool
